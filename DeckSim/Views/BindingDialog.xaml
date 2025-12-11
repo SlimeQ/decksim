@@ -1,0 +1,50 @@
+<Window x:Class="DeckSim.Views.BindingDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Assign Binding"
+        WindowStartupLocation="CenterOwner"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        KeyDown="OnDialogKeyDown">
+    <Border Padding="16" Background="#1b1f2a" CornerRadius="8">
+        <StackPanel>
+            <TextBlock Text="Press any key or gamepad button to assign. Or choose an analog source and click Save."
+                       Foreground="White" TextWrapping="Wrap" Margin="0 0 0 12" Width="360"/>
+            <GroupBox Header="Analog source" Margin="0 0 0 12">
+                <StackPanel Margin="8">
+                    <StackPanel Orientation="Horizontal" Margin="0 0 0 8">
+                        <TextBlock Text="Source:" Width="80" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="AnalogSourceBox" Width="200">
+                            <ComboBoxItem Content="Mouse X" Tag="MouseX" />
+                            <ComboBoxItem Content="Mouse Y" Tag="MouseY" />
+                            <ComboBoxItem Content="Left Stick X" Tag="LeftStickX" />
+                            <ComboBoxItem Content="Left Stick Y" Tag="LeftStickY" />
+                            <ComboBoxItem Content="Right Stick X" Tag="RightStickX" />
+                            <ComboBoxItem Content="Right Stick Y" Tag="RightStickY" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0 0 0 8">
+                        <TextBlock Text="Deck:" Width="80" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="DeckBox" Width="80">
+                            <ComboBoxItem Content="1" />
+                            <ComboBoxItem Content="2" />
+                            <ComboBoxItem Content="3" />
+                            <ComboBoxItem Content="4" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Save analog" Width="110" Click="OnSaveAnalog"/>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+            <TextBlock x:Name="StatusText" Foreground="#8be9fd" Text="Listening for key or gamepad button..."
+                       Margin="0 0 0 12"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Width="80" IsCancel="True"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

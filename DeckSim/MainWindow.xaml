@@ -1,0 +1,164 @@
+<Window x:Class="DeckSim.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="DeckSim"
+        Height="720" Width="1280"
+        Background="#0b0e12"
+        KeyDown="OnWindowKeyDown"
+        PreviewMouseMove="OnWindowMouseMove">
+    <Window.Resources>
+        <Style x:Key="DeckButton" TargetType="Button">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="10 6"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#434d5c" Offset="0"/>
+                        <GradientStop Color="#1b2230" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#7af3ff"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="RoundButton" BasedOn="{StaticResource DeckButton}" TargetType="Button">
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Height" Value="70"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#ffb703"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Menu DockPanel.Dock="Top" Background="#151922" Foreground="White">
+            <MenuItem Header="_Help">
+                <MenuItem Header="Update from Github" Click="OnUpdateFromGithub"/>
+            </MenuItem>
+        </Menu>
+        <ToolBarTray DockPanel.Dock="Top" Background="#11141c">
+            <ToolBar Background="#11141c">
+                <Button Content="Start Driver" Click="OnStartDriver" Style="{StaticResource DeckButton}" />
+                <Button Content="Stop Driver" Click="OnStopDriver" Style="{StaticResource DeckButton}" />
+                <Separator/>
+                <TextBlock Text="Right-click any control to set a hotkey or gamepad binding." Foreground="#9be8ff" VerticalAlignment="Center"/>
+            </ToolBar>
+        </ToolBarTray>
+        <Grid>
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0b0e12" Offset="0"/>
+                    <GradientStop Color="#131a24" Offset="0.5"/>
+                    <GradientStop Color="#0b0e12" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Viewbox Stretch="Uniform">
+                <Grid Width="1200" Height="620">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="120"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Left Deck -->
+                    <Grid Grid.Column="0" Margin="20" x:Name="LeftDeckPanel">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Grid.Column="0" x:Name="LeftWheel" Fill="#1e2430" Stroke="#7af3ff" StrokeThickness="4"
+                                 MouseRightButtonUp="OnControlRightClick"/>
+                        <Ellipse Grid.Column="0" Width="180" Height="180" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Fill="#0d111a" Stroke="#ffb703" StrokeThickness="2" Opacity="0.8"/>
+                        <TextBlock x:Name="LeftDeckLabel" Grid.Column="0" Text="Deck 1 (LB toggles 1/3)" Foreground="#7af3ff"
+                                   FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <Button x:Name="Play1Button" Content="Play" Style="{StaticResource RoundButton}" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock x:Name="Play1BindingText" Foreground="#9be8ff" HorizontalAlignment="Center"/>
+                            <Button x:Name="Cue1Button" Content="Cue" Style="{StaticResource RoundButton}" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock x:Name="Cue1BindingText" Foreground="#9be8ff" HorizontalAlignment="Center"/>
+                            <Button x:Name="Sync1Button" Content="Sync" Style="{StaticResource RoundButton}" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock x:Name="Sync1BindingText" Foreground="#9be8ff" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10">
+                            <Slider x:Name="Pitch1Slider" Width="220" Minimum="-50" Maximum="50" Value="0" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock Text="Pitch" Foreground="White" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Mixer -->
+                    <Grid Grid.Column="1" Margin="10" x:Name="MixerPanel">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Slider x:Name="Channel1Fader" Orientation="Vertical" Height="260" Width="28" Minimum="0" Maximum="100"
+                                    MouseRightButtonUp="OnControlRightClick"/>
+                            <Slider x:Name="Channel2Fader" Orientation="Vertical" Height="260" Width="28" Minimum="0" Maximum="100"
+                                    MouseRightButtonUp="OnControlRightClick" Margin="12,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <TextBlock Text="Crossfader" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider x:Name="CrossFader" Width="360" Minimum="0" Maximum="100" Value="50" MouseRightButtonUp="OnControlRightClick"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Right Deck -->
+                    <Grid Grid.Column="2" Margin="20" x:Name="RightDeckPanel">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <Button x:Name="Play2Button" Content="Play" Style="{StaticResource RoundButton}" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock x:Name="Play2BindingText" Foreground="#9be8ff" HorizontalAlignment="Center"/>
+                            <Button x:Name="Cue2Button" Content="Cue" Style="{StaticResource RoundButton}" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock x:Name="Cue2BindingText" Foreground="#9be8ff" HorizontalAlignment="Center"/>
+                            <Button x:Name="Sync2Button" Content="Sync" Style="{StaticResource RoundButton}" MouseRightButtonUp="OnControlRightClick"/>
+                            <TextBlock x:Name="Sync2BindingText" Foreground="#9be8ff" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <Ellipse Grid.Column="1" x:Name="RightWheel" Fill="#1e2430" Stroke="#7af3ff" StrokeThickness="4"
+                                 MouseRightButtonUp="OnControlRightClick"/>
+                        <Ellipse Grid.Column="1" Width="180" Height="180" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Fill="#0d111a" Stroke="#ffb703" StrokeThickness="2" Opacity="0.8"/>
+                        <TextBlock x:Name="RightDeckLabel" Grid.Column="1" Text="Deck 2 (RB toggles 2/4)" Foreground="#7af3ff"
+                                   FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"/>
+                        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10">
+                            <TextBlock Text="Pitch" Foreground="White" Margin="0,0,8,0"/>
+                            <Slider x:Name="Pitch2Slider" Width="220" Minimum="-50" Maximum="50" Value="0" MouseRightButtonUp="OnControlRightClick"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Viewbox>
+        </Grid>
+        <StatusBar DockPanel.Dock="Bottom" Background="#0f131c">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready" Foreground="#9be8ff"/>
+            </StatusBarItem>
+        </StatusBar>
+    </DockPanel>
+</Window>

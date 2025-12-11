@@ -1,0 +1,19 @@
+# Build outputs
+**/bin/
+**/obj/
+artifacts/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.userprefs
+
+# Visual Studio
+.vs/
+
+# Logs
+*.log
+
+# Dotnet publish output
+DeckSim/publish/
